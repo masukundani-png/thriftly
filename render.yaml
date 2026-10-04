@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: emakethe
+    runtime: node
+    rootDir: thriftly
+    plan: starter            # persistent disks need a paid plan
+    buildCommand: node --version
+    startCommand: node server.js
+    healthCheckPath: /api/meta
+    disk:
+      name: emakethe-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION    # node:sqlite needs Node 22.13+; tested on 24
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY     # Render puts one proxy in front of the app
+        value: "1"
+      - key: DB_FILE
+        value: /data/emakethe.db
+      - key: UPLOADS_DIR
+        value: /data/uploads

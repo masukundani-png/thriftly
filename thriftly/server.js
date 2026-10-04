@@ -9,14 +9,19 @@ import * as providers from './providers.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT || 3000;
 const PUBLIC = path.join(__dirname, 'public');
-const UPLOADS = path.join(__dirname, 'uploads');
+const UPLOADS = process.env.UPLOADS_DIR || path.join(__dirname, 'uploads');
 fs.mkdirSync(UPLOADS, { recursive: true });
+const SECURE_COOKIE = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+// Behind one trusted proxy (Render, Fly) the real client IP is the last X-Forwarded-For entry.
+const clientIp = req => process.env.TRUST_PROXY ? (req.headers['x-forwarded-for'] || '').split(',').pop().trim() || req.socket.remoteAddress : req.socket.remoteAddress;
 
 const USERS_DDL = name => `CREATE TABLE IF NOT EXISTS ${name} (
   id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, salt TEXT, hash TEXT,
   phone TEXT UNIQUE, google_sub TEXT UNIQUE,
   wallet_cents INTEGER NOT NULL DEFAULT 0, sub_end INTEGER NOT NULL DEFAULT 0, point_id INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL)`;
-export const db = new DatabaseSync(process.env.DB_FILE || path.join(__dirname, 'thriftly.db'));
+const DB_PATH = process.env.DB_FILE || path.join(__dirname, 'thriftly.db');
+fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+export const db = new DatabaseSync(DB_PATH);
 db.exec(`
 PRAGMA foreign_keys = ON;
 ${USERS_DDL('users')};
@@ -208,7 +213,7 @@ function settleAuctions() {
 function startSession(res, userId) {
   const token = crypto.randomBytes(32).toString('hex');
   db.prepare('INSERT INTO sessions(token,user_id,created) VALUES(?,?,?)').run(token, userId, now());
-  res.setHeader('Set-Cookie', `sid=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 30}`);
+  res.setHeader('Set-Cookie', `sid=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${60 * 60 * 24 * 30}${SECURE_COOKIE}`);
 }
 
 function parsePrice(v) {
@@ -260,7 +265,7 @@ route('POST', '/api/login', ({ res, body, ip }) => {
 route('POST', '/api/logout', ({ req, res }) => {
   const m = /sid=([a-f0-9]+)/.exec(req.headers.cookie || '');
   if (m) db.prepare('DELETE FROM sessions WHERE token=?').run(m[1]);
-  res.setHeader('Set-Cookie', 'sid=; HttpOnly; Path=/; Max-Age=0');
+  res.setHeader('Set-Cookie', 'sid=; HttpOnly; Path=/; Max-Age=0' + SECURE_COOKIE);
   return { ok: true };
 });
 
@@ -769,7 +774,7 @@ export const server = http.createServer(async (req, res) => {
         if (method !== 'GET' && req.headers['content-type']?.split(';')[0] !== 'application/json' && hasBody) bad('Content-Type must be application/json', 415);
         if (method !== 'GET' && !hasBody && req.headers['x-requested-with'] !== 'thriftly') bad('Missing header', 403);
         const body = hasBody ? await readBody(req) : {};
-        const out = await r.handler({ req, res, body, params: m.groups || {}, query: Object.fromEntries(url.searchParams), user: getUser(req), ip: req.socket.remoteAddress });
+        const out = await r.handler({ req, res, body, params: m.groups || {}, query: Object.fromEntries(url.searchParams), user: getUser(req), ip: clientIp(req) });
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
         return res.end(JSON.stringify(out));
       }
