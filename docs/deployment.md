@@ -48,7 +48,7 @@ Render dashboard > **Logs**. The health check hits `/api/meta`; Render restarts 
 The whole marketplace is two things on the `/data` disk: `emakethe.db` and `uploads/`. Turn on Render disk snapshots and also copy `emakethe.db` off the server regularly. Test a restore once before real money is involved.
 
 ## Before real users and real money
-- [ ] Tests pass (`node test.mjs`, `node test-signin.mjs`, `node qa-probe.mjs`)
+- [ ] Tests pass (`node tests/test.mjs`, `node tests/test-signin.mjs`, `node tests/qa-probe.mjs`)
 - [ ] Real SMS, Google and MoMo keys tested in each provider's sandbox
 - [ ] Legal check on holding wallet balances (Central Bank of Eswatini or a lawyer)
 - [ ] Terms of service and privacy page

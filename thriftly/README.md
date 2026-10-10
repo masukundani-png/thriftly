@@ -4,7 +4,7 @@ Second-hand marketplace for Eswatini. Anyone can sign up, open a shop, list item
 One account can both buy and sell. Prices are in Emalangeni (E).
 
 Run: `node server.js` (Node 22.5+, no npm install needed) → http://localhost:3000
-Demo data: `node seed.js` (accounts below). Tests: `node test.mjs` (functional), `node test-signin.mjs` (mobile/Google sign-in, MoMo) and `node qa-probe.mjs` (hostile inputs, races, sessions)
+Demo data: `node seed.js` (accounts below). Tests: `node tests/test.mjs` (functional), `node tests/test-signin.mjs` (mobile/Google sign-in, MoMo) and `node tests/qa-probe.mjs` (hostile inputs, races, sessions)
 Install as an app: open the site on a phone → "Add to Home Screen". English / siSwati switch in the top bar.
 
 ## Demo accounts (password `demo1234`)

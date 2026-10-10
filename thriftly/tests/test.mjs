@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 process.env.DB_FILE = ':memory:'; process.env.NO_RATE_LIMIT = '1';
-const { server, db } = await import('./server.js');
+const { server, db } = await import('../server.js');
 await new Promise(r => server.listen(0, r));
 const base = 'http://localhost:' + server.address().port;
 const client = () => { let cookie = '';

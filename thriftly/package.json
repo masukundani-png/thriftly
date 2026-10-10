@@ -3,6 +3,6 @@
   "version": "0.1.0",
   "description": "Second-hand marketplace where anyone can open a shop",
   "type": "module",
-  "scripts": { "start": "node server.js" },
+  "scripts": { "start": "node server.js", "test": "node tests/test.mjs && node tests/test-signin.mjs && node tests/qa-probe.mjs" },
   "engines": { "node": ">=22.5" }
 }
