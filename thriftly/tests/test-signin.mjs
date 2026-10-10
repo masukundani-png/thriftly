@@ -25,8 +25,8 @@ const sign = (claims, key = privateKey, kid = 'k1') => {
 };
 const good = (o = {}) => ({ iss: 'https://accounts.google.com', aud: CLIENT_ID, sub: 'g-1', email: 'gina@gmail.com', email_verified: true, name: 'Gina G', exp: Math.floor(Date.now() / 1000) + 600, ...o });
 
-const providers = await import('./providers.js');
-const { server, db } = await import('./server.js');
+const providers = await import('../providers.js');
+const { server, db } = await import('../server.js');
 await new Promise(r => server.listen(0, r));
 const base = 'http://localhost:' + server.address().port;
 const client = () => { let cookie = ''; return async (p, method = 'GET', body) => {
@@ -187,7 +187,7 @@ const net = db.prepare('SELECT SUM(amount_cents) s FROM wallet_tx WHERE user_id=
 t('ledger matches the wallet balance exactly', net === db.prepare('SELECT wallet_cents FROM users WHERE id=?').get(acct).wallet_cents, `${net}`);
 
 // ================= production safety (fresh process) =================
-const run = code => execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, NODE_ENV: 'production', DB_FILE: ':memory:', GOOGLE_CLIENT_ID: '', MOMO_MODE: '', TWILIO_SID: '', SMS_WEBHOOK_URL: '' }, cwd: path.dirname(fileURLToPath(import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+const run = code => execFileSync(process.execPath, ['--input-type=module', '-e', code], { env: { ...process.env, NODE_ENV: 'production', DB_FILE: ':memory:', GOOGLE_CLIENT_ID: '', MOMO_MODE: '', TWILIO_SID: '', SMS_WEBHOOK_URL: '' }, cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
 const prod = JSON.parse(run(`
 const {server}=await import('./server.js'); await new Promise(r=>server.listen(0,r)); const b='http://localhost:'+server.address().port;
 const H={'Content-Type':'application/json','X-Requested-With':'thriftly'};
@@ -211,7 +211,7 @@ const r=await fetch(b+'/api/login',{method:'POST',headers:{'Content-Type':'appli
 const cols=db.prepare('PRAGMA table_info(users)').all(); const emailNullable=!cols.find(c=>c.name==='email').notnull;
 db.prepare("INSERT INTO users(name,phone,created) VALUES('P','+26870000000',1)").run();
 console.log(JSON.stringify({login:r.status, hasPhone:cols.some(c=>c.name==='phone'), emailNullable, users:db.prepare('SELECT COUNT(*) c FROM users').get().c})); server.closeAllConnections(); server.close();`],
-  { env: { ...process.env, DB_FILE: tmp }, cwd: path.dirname(fileURLToPath(import.meta.url)), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').pop());
+  { env: { ...process.env, DB_FILE: tmp }, cwd: path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim().split('\n').pop());
 t('old database upgrades in place: existing user keeps their password login', upg2.login === 200 && upg2.hasPhone && upg2.emailNullable && upg2.users === 2, JSON.stringify(upg2));
 try { fs.unlinkSync(tmp); } catch {}
 
