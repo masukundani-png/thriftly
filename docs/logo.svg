@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+  <style>
+    .hand{stroke:#0b5a9c}.heart{stroke:#ff5a6b}
+    @media (prefers-color-scheme:dark){.hand{stroke:#5aa9ec}}
+  </style>
+  <!-- heart -->
+  <path class="heart" d="M200 138C118 84 128 22 168 22c19 0 29 12 32 24 3-12 13-24 32-24 40 0 50 62-32 116z"/>
+  <!-- left hand -->
+  <g class="hand">
+    <path d="M118 296V222a11 11 0 0 1 22 0v56M140 270V196a11 11 0 0 1 22 0v74M162 270V212a11 11 0 0 1 22 0v60"/>
+    <path d="M118 262c-14-8-30-8-30 8 0 26 30 44 46 66l-20 48"/>
+    <path d="M184 290c-2 24 4 50 10 86"/>
+  </g>
+  <!-- right hand (mirror) -->
+  <g class="hand" transform="translate(400 0) scale(-1 1)">
+    <path d="M118 296V222a11 11 0 0 1 22 0v56M140 270V196a11 11 0 0 1 22 0v74M162 270V212a11 11 0 0 1 22 0v60"/>
+    <path d="M118 262c-14-8-30-8-30 8 0 26 30 44 46 66l-20 48"/>
+    <path d="M184 290c-2 24 4 50 10 86"/>
+  </g>
+</svg>

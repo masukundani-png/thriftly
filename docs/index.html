@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Emakethe – buy & sell second-hand</title>
+<meta name="description" content="Open your own shop and buy or sell second-hand goods.">
+<meta name="theme-color" content="#1f6f5b">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./icon.svg">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<header class="top">
+  <a href="#/" class="logo"><img src="./logo.svg" alt="" width="34" height="34"><span>Emakethe</span></a>
+  <form id="searchForm" class="search" role="search">
+    <input id="searchInput" type="search" placeholder="Search second-hand goods…" aria-label="Search">
+  </form>
+  <nav id="nav" aria-label="Main"></nav>
+</header>
+<div class="demo-banner" style="background:#fff3cd;color:#664d03;text-align:center;padding:.4rem;font-size:.9rem">Read-only preview: browse listings. Sign-up, buying and selling need the full server app.</div>
+<main id="app" tabindex="-1"></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<footer class="foot">Emakethe · Give things a second life. Meet safely, inspect before you pay.</footer>
+<script src="./demo-data.js"></script>
+<script src="./demo-api.js"></script>
+<script src="./app.js" type="module"></script>
+</body>
+</html>
